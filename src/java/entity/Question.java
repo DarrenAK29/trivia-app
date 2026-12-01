@@ -2,11 +2,7 @@ package entity;
 
 import java.util.ArrayList;
 
-public class Question {
-    final private String questionContent;
-    final private ArrayList<String> choices;
-    final private int correctChoice;
-
+public record Question(String questionContent, ArrayList<String> choices, int correctChoice) {
     public Question(String questionContent, ArrayList<String> choices, int correctChoice) {
         if (choices.isEmpty()) {
             throw new IllegalArgumentException(
@@ -25,16 +21,9 @@ public class Question {
         this.correctChoice = correctChoice;
     }
 
-    public String getQuestionContent() {
-        return this.questionContent;
-    }
-
-    public ArrayList<String> getChoices() {
+    @Override
+    public ArrayList<String> choices() {
         return new ArrayList<>(this.choices);
-    }
-
-    public int getCorrectChoice() {
-        return this.correctChoice;
     }
 
     public int getChoiceCount() {

@@ -27,25 +27,25 @@ public class OpenTriviaApiDataAccessObject
                 "https://opentdb.com/api.php?amount="
         );
 
-        url.append(config.getQuestionCount());
+        url.append(config.questionCount());
 
-        if (config.getCategoryId() != null) {
-            url.append("&category=").append(config.getCategoryId());
+        if (config.categoryId() != null) {
+            url.append("&category=").append(config.categoryId());
         }
 
-        if (!config.getDifficulty().getApiValue().isEmpty()) {
+        if (!config.difficulty().getApiValue().isEmpty()) {
             url.append("&difficulty=")
-                    .append(config.getDifficulty().getApiValue());
+                    .append(config.difficulty().getApiValue());
         }
 
-        if (!config.getQuestionType().getApiValue().isEmpty()) {
+        if (!config.questionType().getApiValue().isEmpty()) {
             url.append("&type=")
-                    .append(config.getQuestionType().getApiValue());
+                    .append(config.questionType().getApiValue());
         }
 
-        if (!config.getEncoding().getApiValue().equals("default")) {
+        if (!config.encoding().getApiValue().equals("default")) {
             url.append("&encode=")
-                    .append(config.getEncoding().getApiValue());
+                    .append(config.encoding().getApiValue());
         }
 
         return url.toString();

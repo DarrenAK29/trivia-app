@@ -38,8 +38,8 @@ public final class FileScoreDataAccessObject implements ScoreSaveDataAccessInter
     @Override
     public void saveScore(ScoreRecord record) {
         records.add(record);
-        String line = String.join(SEP, clean(record.getCategory()), clean(record.getDifficulty()),
-                String.valueOf(record.getScore()), String.valueOf(record.getTotal()));
+        String line = String.join(SEP, clean(record.category()), clean(record.difficulty()),
+                String.valueOf(record.score()), String.valueOf(record.total()));
         try {
             Files.writeString(file, line + System.lineSeparator(), StandardCharsets.UTF_8,
                     StandardOpenOption.CREATE, StandardOpenOption.APPEND);

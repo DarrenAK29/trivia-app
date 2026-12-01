@@ -18,7 +18,7 @@ public final class ConfigureQuizPresenter implements ConfigureQuizOutputBoundary
     @Override
     public void prepareSuccessView(ConfigureQuizOutputData outputData) {
         viewModel.setState(
-                ConfigureQuizViewState.success(outputData.getSession())
+                ConfigureQuizViewState.success(outputData.session())
         );
     }
 

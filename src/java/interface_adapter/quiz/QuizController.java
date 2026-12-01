@@ -14,8 +14,8 @@ public final class QuizController {
         this.interactor = Objects.requireNonNull(interactor);
     }
 
-    public void newQuiz(QuizConfiguration qc) {
-        interactor.startNewQuiz(qc);
+    public void newQuiz(QuizConfiguration quizConfiguration) {
+        interactor.startNewQuiz(quizConfiguration);
     }
     public void startQuiz() {
         interactor.startQuiz();

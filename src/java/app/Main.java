@@ -27,8 +27,6 @@ import view.StatsView;
 public final class Main {
 
     public static void main(String[] args) {
-
-        // Shared session storage.
         QuizSessionDataAccessInterface sessions =
                 new InMemoryQuizSessionDataAccessObject(
                         SampleQuizData.createSession()
@@ -36,7 +34,6 @@ public final class Main {
 
         QuestionDataAccessInterface questionDataAccess = new OpenTriviaApiDataAccessObject();
 
-        // Existing gameplay setup.
         QuizViewModel quizViewModel = new QuizViewModel();
 
         QuizOutputBoundary quizPresenter = new QuizPresenter(quizViewModel);
@@ -49,16 +46,14 @@ public final class Main {
 
         QuizController quizController = new QuizController(quizInteractor);
 
-        // New quiz configuration setup.
         ConfigureQuizViewModel configureViewModel = new ConfigureQuizViewModel();
 
-        ConfigureQuizOutputBoundary configurePresenter = new ConfigureQuizPresenter(configureViewModel);
-
-        ConfigureQuizInputBoundary configureInteractor = new ConfigureQuizInteractor(quizSettings, questionDataAccess, sessions, configurePresenter);
+        ConfigureQuizInputBoundary configureInteractor = new ConfigureQuizInteractor(
+                quizSettings
+        );
 
         ConfigureQuizController configureController = new ConfigureQuizController(configureInteractor);
 
-        // Existing statistics setup.
         StatsViewModel statsViewModel = new StatsViewModel();
 
         StatsController statsController =

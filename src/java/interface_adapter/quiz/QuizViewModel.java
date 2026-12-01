@@ -19,7 +19,6 @@ public final class QuizViewModel {
 
     public void setState(QuizViewState newState) {
         this.state = Objects.requireNonNull(newState);
-        // Always notify: submitting the same answers twice should print twice.
         changes.firePropertyChange("state", null, newState);
     }
 }

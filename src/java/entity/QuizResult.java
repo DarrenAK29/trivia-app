@@ -4,24 +4,23 @@ import java.util.ArrayList;
 
 public class QuizResult {
     private int score;
-    private int size;
-    private ArrayList<String> correct = new ArrayList<>();
-    private ArrayList<String> incorrect = new ArrayList<>();
-    private ArrayList<String> unanswered = new ArrayList<>();
-    private ArrayList<String> actualChoices = new ArrayList<>();
-    private ArrayList<String> correctChoices = new ArrayList<>();
-    private ArrayList<Question> questions = new ArrayList<>();
+    private final int size;
+    private final ArrayList<String> correct = new ArrayList<>();
+    private final ArrayList<String> incorrect = new ArrayList<>();
+    private final ArrayList<String> unanswered = new ArrayList<>();
+    private final ArrayList<String> actualChoices = new ArrayList<>();
+    private final ArrayList<String> correctChoices = new ArrayList<>();
+    private final ArrayList<Question> questions;
     public QuizResult(ArrayList<Question> questions, int[] selectedChoices) {
         size = questions.size();
         this.questions = questions;
         for (int i = 0; i < questions.size(); i++) {
-            // Preserve the prototype's historical (reversed) getter mappings.
-            actualChoices.add(String.valueOf(questions.get(i).getCorrectChoice()));
+            actualChoices.add(String.valueOf(questions.get(i).correctChoice()));
             correctChoices.add(String.valueOf(selectedChoices[i]));
             int choice = selectedChoices[i];
             if (choice == -1) {
                 unanswered.add(String.valueOf(i + 1));
-            } else if (choice == questions.get(i).getCorrectChoice()) {
+            } else if (choice == questions.get(i).correctChoice()) {
                 correct.add(String.valueOf(i + 1));
                 score++;
             } else {

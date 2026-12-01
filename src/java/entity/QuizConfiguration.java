@@ -1,6 +1,7 @@
 package entity;
 
-public class QuizConfiguration {
+public record QuizConfiguration(int questionCount, Integer categoryId, Difficulty difficulty, QuestionType questionType,
+                                Encoding encoding) {
 
     public enum Difficulty {
         ANY(""),
@@ -51,18 +52,7 @@ public class QuizConfiguration {
         }
     }
 
-    private final int questionCount;
-    private final Integer categoryId;
-    private final Difficulty difficulty;
-    private final QuestionType questionType;
-    private final Encoding encoding;
-
-    public QuizConfiguration(
-            int questionCount,
-            Integer categoryId,
-            Difficulty difficulty,
-            QuestionType questionType,
-            Encoding encoding) {
+    public QuizConfiguration {
 
         if (questionCount < 1 || questionCount > 50) {
             throw new IllegalArgumentException(
@@ -73,32 +63,6 @@ public class QuizConfiguration {
             throw new IllegalArgumentException(
                     "Category ID must be positive.");
         }
-
-        this.questionCount = questionCount;
-        this.categoryId = categoryId;
-        this.difficulty = difficulty;
-        this.questionType = questionType;
-        this.encoding = encoding;
-    }
-
-    public int getQuestionCount() {
-        return questionCount;
-    }
-
-    public Integer getCategoryId() {
-        return categoryId;
-    }
-
-    public Difficulty getDifficulty() {
-        return difficulty;
-    }
-
-    public QuestionType getQuestionType() {
-        return questionType;
-    }
-
-    public Encoding getEncoding() {
-        return encoding;
     }
 }
 

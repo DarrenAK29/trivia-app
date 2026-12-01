@@ -1,5 +1,10 @@
 package view;
 
+import java.awt.*;
+import java.util.Map;
+import java.util.Objects;
+import javax.swing.*;
+
 import entity.QuizConfiguration;
 import interface_adapter.quiz.ConfigureQuizController;
 import interface_adapter.quiz.ConfigureQuizViewModel;
@@ -8,22 +13,16 @@ import interface_adapter.quiz.QuizController;
 import interface_adapter.quiz.QuizViewModel;
 import use_case.quiz.QuizConfigFileDataAccessInterface;
 
-import java.awt.*;
-import java.util.Map;
-import java.util.Objects;
-import javax.swing.*;
-
 /**
  * Swing view for configuring a new quiz.
  */
 public final class ConfigureQuizView {
 
     private final ConfigureQuizController configureController;
-    private final ConfigureQuizViewModel configureViewModel;
     private final QuizController quizController;
     private final QuizViewModel quizViewModel;
-    private QuizConfiguration qc;
-    private final QuizConfigFileDataAccessInterface qcfdai;
+    private QuizConfiguration quizConfiguration;
+    private final QuizConfigFileDataAccessInterface quizConfigFileDataAccessInterface;
 
     JFrame frame;
 
@@ -56,14 +55,13 @@ public final class ConfigureQuizView {
             ConfigureQuizViewModel configureViewModel,
             QuizController quizController,
             QuizViewModel quizViewModel,
-            QuizConfigFileDataAccessInterface qcfdai) {
+            QuizConfigFileDataAccessInterface quizConfigFileDataAccessInterface) {
 
         this.configureController = Objects.requireNonNull(configureController);
-        this.configureViewModel = Objects.requireNonNull(configureViewModel);
         this.quizController = Objects.requireNonNull(quizController);
         this.quizViewModel = Objects.requireNonNull(quizViewModel);
-        this.qcfdai = qcfdai;
-        this.qc = qcfdai.loadConfig();
+        this.quizConfigFileDataAccessInterface = quizConfigFileDataAccessInterface;
+        this.quizConfiguration = quizConfigFileDataAccessInterface.loadConfig();
 
 
 
@@ -83,18 +81,16 @@ public final class ConfigureQuizView {
             );
 
             render(configureViewModel.getState());
-
-//            frame.setVisible(true);
         });
     }
 
     public void loadView() {
-        this.qc = qcfdai.loadConfig();
-        questionCountSpinner.setValue(qc.getQuestionCount());
-        categoryBox.setSelectedIndex(qc.getCategoryId() == null ? 0 : qc.getCategoryId() - 8);
-        encodingBox.setSelectedIndex(numAndEncoding.get(qc.getEncoding().getApiValue()));
-        difficultyBox.setSelectedIndex(numAndDifficulty.get(qc.getDifficulty().getApiValue()));
-        questionTypeBox.setSelectedIndex(numAndType.get(qc.getQuestionType().getApiValue()));
+        this.quizConfiguration = quizConfigFileDataAccessInterface.loadConfig();
+        questionCountSpinner.setValue(quizConfiguration.questionCount());
+        categoryBox.setSelectedIndex(quizConfiguration.categoryId() == null ? 0 : quizConfiguration.categoryId() - 8);
+        encodingBox.setSelectedIndex(numAndEncoding.get(quizConfiguration.encoding().getApiValue()));
+        difficultyBox.setSelectedIndex(numAndDifficulty.get(quizConfiguration.difficulty().getApiValue()));
+        questionTypeBox.setSelectedIndex(numAndType.get(quizConfiguration.questionType().getApiValue()));
         frame.setVisible(true);
     }
 
@@ -166,8 +162,6 @@ public final class ConfigureQuizView {
         mainPanel.add(Box.createVerticalStrut(20));
 
         saveSettingsButton = new JButton("Save Settings");
-//        saveSettingsButton.setForeground(Color.WHITE);
-//        saveSettingsButton.setFocusPainted(false);
         saveSettingsButton.setAlignmentX(Component.CENTER_ALIGNMENT);
         customizeButton(saveSettingsButton, new Dimension(200, 45), new Font("Arial", Font.BOLD, 16));
         saveSettingsButton.setBackground(new Color(45, 130, 215));
@@ -188,7 +182,7 @@ public final class ConfigureQuizView {
 
     private JSpinner createQuestionCountSpinner() {
         questionCountSpinner = new JSpinner(
-                new SpinnerNumberModel(qc.getQuestionCount(), 1, 50, 1)
+                new SpinnerNumberModel(quizConfiguration.questionCount(), 1, 50, 1)
         );
         return questionCountSpinner;
     }
@@ -223,7 +217,7 @@ public final class ConfigureQuizView {
         };
 
         categoryBox = new JComboBox<>(categories);
-        categoryBox.setSelectedIndex(qc.getCategoryId() == null ? 0 : qc.getCategoryId() - 8);
+        categoryBox.setSelectedIndex(quizConfiguration.categoryId() == null ? 0 : quizConfiguration.categoryId() - 8);
         return categoryBox;
     }
 
@@ -238,7 +232,7 @@ public final class ConfigureQuizView {
 
 
         difficultyBox = new JComboBox<>(difficulties);
-        difficultyBox.setSelectedIndex(numAndDifficulty.get(qc.getDifficulty().getApiValue()));
+        difficultyBox.setSelectedIndex(numAndDifficulty.get(quizConfiguration.difficulty().getApiValue()));
         return difficultyBox;
     }
 
@@ -251,7 +245,7 @@ public final class ConfigureQuizView {
 
 
         questionTypeBox = new JComboBox<>(types);
-        questionTypeBox.setSelectedIndex(numAndType.get(qc.getQuestionType().getApiValue()));
+        questionTypeBox.setSelectedIndex(numAndType.get(quizConfiguration.questionType().getApiValue()));
         return questionTypeBox;
     }
 
@@ -263,7 +257,7 @@ public final class ConfigureQuizView {
         };
 
         encodingBox = new JComboBox<>(encodings);
-        encodingBox.setSelectedIndex(numAndEncoding.get(qc.getEncoding().getApiValue()));
+        encodingBox.setSelectedIndex(numAndEncoding.get(quizConfiguration.encoding().getApiValue()));
         return encodingBox;
     }
 
@@ -320,15 +314,6 @@ public final class ConfigureQuizView {
                 encoding
         );
 
-//        System.out.println(config.getQuestionCount());
-//        System.out.println(config.getCategoryId());
-//        System.out.println(config.getDifficulty());
-//        System.out.println(config.getQuestionType());
-//        System.out.println(config.getEncoding());
-
-//        saveSettingsButton.setEnabled(false);
-//        saveSettingsButton.setText("Generating...");
-
         configureController.configureQuiz(config);
         frame.setVisible(false);
     }
@@ -340,7 +325,6 @@ public final class ConfigureQuizView {
 
                 frame.dispose();
 
-                // Open the existing gameplay screen.
                 new QuizView(quizController, quizViewModel);
                 quizController.startQuiz();
             }

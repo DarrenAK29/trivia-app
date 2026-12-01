@@ -31,7 +31,6 @@ public final class SampleQuizData {
         }
         Quiz quiz = new Quiz("Hard", questionList, "Scarbo", "MCQ");
 
-        // Preserve the original prototype's pre-selected answers and starting page.
         int[] selected = {1, 0, 2, 0};
         return new QuizSession(quiz, selected, 2, 0);
     }

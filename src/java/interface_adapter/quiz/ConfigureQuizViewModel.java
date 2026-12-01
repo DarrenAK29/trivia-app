@@ -25,8 +25,6 @@ public final class ConfigureQuizViewModel {
 
     public void setState(ConfigureQuizViewState newState) {
         this.state = Objects.requireNonNull(newState);
-
-        // Always notify the view when the state changes.
         changes.firePropertyChange("state", null, newState);
     }
 }

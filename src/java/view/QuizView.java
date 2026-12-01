@@ -18,11 +18,7 @@ class CustomToggleButton extends JToggleButton {
         super(text);
         setContentAreaFilled(false);
         setFocusPainted(false);
-        setBorderPainted(false); // Disable default border painting
-
-//        setBorder(BorderFactory.createEmptyBorder(8, 18, 8, 18));
-//        revalidate();
-//        repaint();
+        setBorderPainted(false);
     }
 
     @Override
@@ -77,7 +73,6 @@ class RoundedButton extends JButton {
                 RenderingHints.VALUE_ANTIALIAS_ON
         );
 
-        // Draw rounded background
         g2.setColor(getBackground());
         g2.fillRoundRect(
                 0, 0,
@@ -85,7 +80,6 @@ class RoundedButton extends JButton {
                 radius, radius
         );
 
-        // Draw centered text
         g2.setFont(getFont());
         g2.setColor(getForeground());
 
@@ -105,13 +99,11 @@ class RoundedButton extends JButton {
 /** Swing details only: no quiz entities, grading, or data access. */
 public final class QuizView {
     private final QuizController controller;
-    private final QuizViewModel viewModel;
     private JFrame frame;
     private boolean hasOpenedQuiz;
 
     public QuizView(QuizController controller, QuizViewModel viewModel) {
         this.controller = Objects.requireNonNull(controller);
-        this.viewModel = Objects.requireNonNull(viewModel);
         SwingUtilities.invokeLater(() -> {
             frame = new JFrame("Home page");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -133,7 +125,6 @@ public final class QuizView {
         }
         frame.revalidate();
         frame.repaint();
-        // Preserve the prototype's console output, while keeping formatting out of Swing.
         if (state.message() != null) {
             System.out.println(state.message());
         }
@@ -189,7 +180,6 @@ public final class QuizView {
         choiceButtonPanel.setLayout(
                 new BoxLayout(choiceButtonPanel, BoxLayout.Y_AXIS)
         );
-//        choiceButtonPanel.setBackground(Color.GREEN);
 
         for (int i = 0; i < current.choices().size(); i++) {
             JToggleButton option = new CustomToggleButton(current.choices().get(i));
@@ -208,8 +198,6 @@ public final class QuizView {
 
             option.setSelected(i == current.selectedChoice());
             options.add(option);
-
-            // Center each button within the green panel.
             option.setAlignmentX(Component.CENTER_ALIGNMENT);
             choiceButtonPanel.add(option);
             if (i < current.choices().size() - 1) {
@@ -222,8 +210,6 @@ public final class QuizView {
                 BorderFactory.createEmptyBorder(0, BUTTON_PANEL_SIDE_MARGIN, 0, BUTTON_PANEL_SIDE_MARGIN)
         );
         wrapper.add(choiceButtonPanel, BorderLayout.CENTER);
-
-// Let the wrapper expand horizontally.
         wrapper.setAlignmentX(Component.CENTER_ALIGNMENT);
         wrapper.setMaximumSize(
                 new Dimension(

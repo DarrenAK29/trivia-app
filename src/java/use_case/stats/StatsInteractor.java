@@ -1,7 +1,6 @@
 package use_case.stats;
 
 import entity.ScoreRecord;
-import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -30,8 +29,8 @@ public final class StatsInteractor implements StatsInputBoundary {
         List<StatsOutputData.ScoreRow> topScores = records.stream()
                 .sorted(Comparator.comparingDouble(ScoreRecord::getPercent).reversed())
                 .limit(TOP_N)
-                .map(r -> new StatsOutputData.ScoreRow(r.getCategory(), r.getDifficulty(),
-                        r.getScore(), r.getTotal(), r.getPercent()))
+                .map(r -> new StatsOutputData.ScoreRow(r.category(), r.difficulty(),
+                        r.score(), r.total(), r.getPercent()))
                 .collect(Collectors.toList());
 
         double average = records.stream()
@@ -40,7 +39,7 @@ public final class StatsInteractor implements StatsInputBoundary {
                 .orElse(0);
 
         Map<String, Double> byCategory = records.stream()
-                .collect(Collectors.groupingBy(ScoreRecord::getCategory,
+                .collect(Collectors.groupingBy(ScoreRecord::category,
                         Collectors.averagingDouble(ScoreRecord::getPercent)));
 
         presenter.presentStats(new StatsOutputData(topScores, records.size(), average, byCategory));

@@ -33,10 +33,6 @@ public final class ConfigureQuizViewState {
         return new ConfigureQuizViewState(null, error, false);
     }
 
-    public QuizSession getSession() {
-        return session;
-    }
-
     public String getError() {
         return error;
     }

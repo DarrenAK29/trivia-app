@@ -16,7 +16,7 @@ public class HomeView {
     JFrame frame;
     QuizController quizController;
     QuizViewModel quizViewModel;
-    QuizConfigFileDataAccessInterface qcfdai;
+    QuizConfigFileDataAccessInterface quizConfigFileDataAccessInterface;
     StatsView statsView;
     ConfigureQuizView configureQuizView;
 
@@ -29,22 +29,13 @@ public class HomeView {
     }
 
     public HomeView(
-//            ConfigureQuizController configureController,
-//            ConfigureQuizViewModel configureViewModel,
-//            QuizController quizController,
-//            QuizViewModel quizViewModel
             StatsView statsView,
             ConfigureQuizView configureQuizView,
             QuizController quizController,
             QuizViewModel quizViewModel,
-            QuizConfigFileDataAccessInterface qcfdai
+            QuizConfigFileDataAccessInterface quizConfigFileDataAccessInterface
 
     ) {
-
-//        this.configureController = Objects.requireNonNull(configureController);
-//        this.configureViewModel = Objects.requireNonNull(configureViewModel);
-//        this.quizController = Objects.requireNonNull(quizController);
-//        this.quizViewModel = Objects.requireNonNull(quizViewModel);
 
         SwingUtilities.invokeLater(() -> {
             frame = new JFrame("Home");
@@ -52,22 +43,14 @@ public class HomeView {
             frame.setSize(550, 500);
             frame.setMinimumSize(new Dimension(450, 450));
             frame.setLocationRelativeTo(null);
+
             this.quizController = quizController;
             this.quizViewModel = quizViewModel;
-            this.qcfdai = qcfdai;
+            this.quizConfigFileDataAccessInterface = quizConfigFileDataAccessInterface;
             this.statsView = statsView;
             this.configureQuizView = configureQuizView;
 
             buildView();
-
-//            configureViewModel.addPropertyChangeListener(
-//                    event -> render(
-//                            (ConfigureQuizViewState) event.getNewValue()
-//                    )
-//            );
-//
-//            render(configureViewModel.getState());
-
             frame.setVisible(true);
         });
     }
@@ -95,22 +78,22 @@ public class HomeView {
 
         homePanel.add(titleLabel);
 
-        Color homeBtnCollor = new Color(20, 80, 150);
+        Color homeBtnColor = new Color(20, 80, 150);
         Font buttonFont = new Font("Arial", Font.BOLD, 16);
         Dimension startingSizes = new Dimension(Math.max(MIN_BUTTON_SIZE, (int) (frame.getWidth() * BUTTON_SCALER)), BUTTON_HEIGHT);
 
-        RoundedButton startButton = new RoundedButton("Start Quiz", homeBtnCollor, 20);
+        RoundedButton startButton = new RoundedButton("Start Quiz", homeBtnColor, 20);
         customizeButton(startButton, startingSizes, buttonFont);
         startButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 new QuizView(quizController, quizViewModel);
-                quizController.newQuiz(qcfdai.loadConfig());
+                quizController.newQuiz(quizConfigFileDataAccessInterface.loadConfig());
 
             }
         });
 
-        RoundedButton configButton = new RoundedButton("Configure Settings", homeBtnCollor, 20);
+        RoundedButton configButton = new RoundedButton("Configure Settings", homeBtnColor, 20);
         customizeButton(configButton, startingSizes, buttonFont);
         configButton.addActionListener(new ActionListener() {
             @Override
@@ -119,7 +102,7 @@ public class HomeView {
             }
         });
 
-        RoundedButton statsButton = new RoundedButton("View Stats", homeBtnCollor, 20);
+        RoundedButton statsButton = new RoundedButton("View Stats", homeBtnColor, 20);
         customizeButton(statsButton, startingSizes, buttonFont);
         statsButton.addActionListener(new ActionListener() {
             @Override
@@ -128,7 +111,7 @@ public class HomeView {
             }
         });
 
-        RoundedButton continueButton = new RoundedButton("Continue Past Session", homeBtnCollor, 20);
+        RoundedButton continueButton = new RoundedButton("Continue Past Session", homeBtnColor, 20);
         customizeButton(continueButton, startingSizes, buttonFont);
 
         homePanel.addComponentListener(new ComponentAdapter() {
@@ -156,6 +139,7 @@ public class HomeView {
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
         homePanel.add(continueButton);
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
+
         frame.add(homePanel);
 
 
