@@ -1,15 +1,13 @@
 package view;
 
-import interface_adapter.quiz.QuizController;
-import interface_adapter.quiz.QuizQuestionState;
-import interface_adapter.quiz.QuizViewModel;
-import interface_adapter.quiz.QuizViewState;
+import interface_adapter.quiz.*;
 
+import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
+import java.awt.event.ComponentAdapter;
+import java.awt.event.ComponentEvent;
 import java.util.Enumeration;
 import java.util.Objects;
-import javax.swing.*;
 
 class CustomToggleButton extends JToggleButton {
     private final int arc = 12;
@@ -96,7 +94,9 @@ class RoundedButton extends JButton {
     }
 }
 
-/** Swing details only: no quiz entities, grading, or data access. */
+/**
+ * Swing details only: no quiz entities, grading, or data access.
+ */
 public final class QuizView {
     private final QuizController controller;
     private JFrame frame;
@@ -118,7 +118,9 @@ public final class QuizView {
 
     private void render(QuizViewState state) {
         frame.getContentPane().removeAll();
-        if (state.inQuiz()) {
+        if (state.review() != null) {
+            showReview(state.review());
+        } else if (state.inQuiz()) {
             showQuiz(state);
         } else {
             frame.setVisible(false);
@@ -157,7 +159,7 @@ public final class QuizView {
         JPanel questionPanel = new JPanel();
         questionPanel.setLayout(new BoxLayout(questionPanel, BoxLayout.Y_AXIS));
 
-        String questionText = "Question " + (state.currentIndex() + 1) +": " + current.text();
+        String questionText = "Question " + (state.currentIndex() + 1) + ": " + current.text();
 
         String labelText = "<html><div style='width: 100%; text-align: center;'>"
                 + questionText
@@ -328,12 +330,57 @@ public final class QuizView {
 
     private static int selectedIndex(ButtonGroup options) {
         int index = 0;
-        for (Enumeration<AbstractButton> buttons = options.getElements(); buttons.hasMoreElements();) {
+        for (Enumeration<AbstractButton> buttons = options.getElements(); buttons.hasMoreElements(); ) {
             if (buttons.nextElement().isSelected()) {
                 return index;
             }
             index++;
         }
         return -1;
+    }
+
+
+    private void showReview(QuizReviewState review) {
+        frame.setTitle("Quiz Results");
+        frame.setSize(800, 600);
+
+        JPanel panel = new JPanel();
+        panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
+
+        JLabel scoreLabel = new JLabel(
+                "Score: " + review.score() + "/" + review.questionCount()
+        );
+        scoreLabel.setFont(new Font("Arial", Font.BOLD, 24));
+        scoreLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
+        panel.add(scoreLabel);
+
+        for (ReviewQuestionState question : review.questions()) {
+            JPanel questionPanel = new JPanel();
+            questionPanel.setLayout(
+                    new BoxLayout(questionPanel, BoxLayout.Y_AXIS)
+            );
+
+            questionPanel.add(new JLabel("Question: " + question.question()));
+            questionPanel.add(new JLabel("Your answer: " + question.selectedAnswer()));
+            questionPanel.add(new JLabel("Correct answer: " + question.correctAnswer()));
+            questionPanel.add(new JLabel(
+                    question.correct() ? "Correct" : "Incorrect"
+            ));
+
+            panel.add(questionPanel);
+            panel.add(Box.createVerticalStrut(15));
+        }
+
+
+        JButton backToHomeButton = new JButton("Back to Home");
+        backToHomeButton.setAlignmentX(Component.CENTER_ALIGNMENT);
+        backToHomeButton.addActionListener(event -> frame.dispose());
+
+        JPanel reviewContainer = new JPanel(new BorderLayout());
+        reviewContainer.add(new JScrollPane(panel), BorderLayout.CENTER);
+        reviewContainer.add(backToHomeButton, BorderLayout.SOUTH);
+
+        frame.add(reviewContainer);
+        frame.setVisible(true);
     }
 }

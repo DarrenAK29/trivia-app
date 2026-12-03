@@ -1,3 +1,4 @@
+
 package use_case.quiz;
 
 import entity.*;
@@ -84,8 +85,24 @@ public final class QuizInteractor implements QuizInputBoundary {
         if (unanswered > 0) {
             submission = new QuizSubmissionData(unanswered, 0, result.getSize(), List.of(), List.of());
         } else {
+            List<ReviewQuestionOutputData> reviewQuestions = new ArrayList<>();
+            List<Question> questions = result.getQuestions();
+            List<String> selectedChoices = result.getCorrectChoices();
+
+            for (int i = 0; i < questions.size(); i++) {
+                Question question = questions.get(i);
+                int selected = Integer.parseInt(selectedChoices.get(i));
+
+                reviewQuestions.add(new ReviewQuestionOutputData(
+                        question.questionContent(),
+                        question.choices(),
+                        selected,
+                        question.correctChoice()
+                ));
+            }
+
             submission = new QuizSubmissionData(0, result.getScore(), result.getSize(),
-                    result.getCorrect(), result.getIncorrect());
+                    result.getCorrect(), result.getIncorrect(), reviewQuestions);
             scores.saveScore(new ScoreRecord(session.getQuiz().getCategory(),
                     session.getQuiz().getDifficultyLevel(), result.getScore(), result.getSize()));
         }
