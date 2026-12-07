@@ -1,6 +1,7 @@
 target/
 out/
 scores.txt
+quizsettings.txt
 .idea/
 *.iml
 .DS_Store
