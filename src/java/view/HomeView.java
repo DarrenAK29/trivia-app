@@ -19,6 +19,7 @@ public class HomeView {
     QuizConfigFileDataAccessInterface quizConfigFileDataAccessInterface;
     StatsView statsView;
     ConfigureQuizView configureQuizView;
+    UnfinishedQuizView unfinishedQuizView;
 
     private static void customizeButton(JButton button, Dimension dimensions, Font font) {
         button.setPreferredSize(dimensions);
@@ -34,7 +35,6 @@ public class HomeView {
             QuizController quizController,
             QuizViewModel quizViewModel,
             QuizConfigFileDataAccessInterface quizConfigFileDataAccessInterface
-
     ) {
 
         SwingUtilities.invokeLater(() -> {
@@ -111,9 +111,6 @@ public class HomeView {
             }
         });
 
-        RoundedButton continueButton = new RoundedButton("Continue Past Session", homeBtnColor, 20);
-        customizeButton(continueButton, startingSizes, buttonFont);
-
         homePanel.addComponentListener(new ComponentAdapter() {
             @Override
             public void componentResized(ComponentEvent e) {
@@ -136,8 +133,6 @@ public class HomeView {
         homePanel.add(configButton);
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
         homePanel.add(statsButton);
-        homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
-        homePanel.add(continueButton);
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
 
         frame.add(homePanel);
