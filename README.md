@@ -10,7 +10,7 @@ A CSC207 (Fall 2026) team project: a desktop trivia game built in Java Swing.
 |------|--------|-------------------|
 | Mia Li | [@miyayap](https://github.com/miyayap) | Use Case 1: Configure a Quiz |
 | Muyuan Liu | [@muyuan2007](https://github.com/muyuan2007) | Use Case 2: Take a quiz |
-| Qirun Chen | *(add GitHub username)* | Use Case 3: Review Quiz Results |
+| Qirun Chen | [@XinyuXueren](https://github.com/XinyuXueren) | Use Case 3: Review Quiz Results |
 | Darren Kosasih | [@DarrenAK29](https://github.com/DarrenAK29) | Use Case 4: View Performance Statistics |
 
 ---
