@@ -28,8 +28,8 @@ public final class Main {
 
     public static void main(String[] args) {
         QuizSessionDataAccessInterface sessions =
-                new InMemoryQuizSessionDataAccessObject(
-                        SampleQuizData.createSession()
+                new FileQuizSessionDataAccessObject(
+                        java.nio.file.Path.of("saved-quizzes")
                 );
 
         QuestionDataAccessInterface questionDataAccess = new OpenTriviaApiDataAccessObject();

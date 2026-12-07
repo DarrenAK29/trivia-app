@@ -11,6 +11,9 @@ import java.awt.event.ActionListener;
 import java.awt.event.ComponentAdapter;
 import java.awt.event.ComponentEvent;
 
+import java.util.List;
+import use_case.quiz.SavedQuizSummary;
+
 public class HomeView {
 
     JFrame frame;
@@ -55,6 +58,15 @@ public class HomeView {
         });
     }
 
+    private void openQuizView() {
+        frame.setEnabled(false);
+
+        new QuizView(quizController, quizViewModel, () -> {
+            frame.setEnabled(true);
+            frame.toFront();
+        });
+    }
+
     private void buildView() {
         final int MIN_BUTTON_SIZE = 100;
         final int BUTTON_HEIGHT = 50;
@@ -84,12 +96,19 @@ public class HomeView {
 
         RoundedButton startButton = new RoundedButton("Start Quiz", homeBtnColor, 20);
         customizeButton(startButton, startingSizes, buttonFont);
-        startButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                new QuizView(quizController, quizViewModel);
-                quizController.newQuiz(quizConfigFileDataAccessInterface.loadConfig());
-
+        startButton.addActionListener(event -> {
+            try {
+                quizController.newQuiz(
+                        quizConfigFileDataAccessInterface.loadConfig()
+                );
+                openQuizView();
+            } catch (RuntimeException exception) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        exception.getMessage(),
+                        "Cannot start quiz",
+                        JOptionPane.ERROR_MESSAGE
+                );
             }
         });
 
@@ -108,6 +127,45 @@ public class HomeView {
             @Override
             public void actionPerformed(ActionEvent e) {
                 statsView.loadView();
+            }
+        });
+
+        RoundedButton continueButton = new RoundedButton("Continue Past Session", homeBtnColor, 20);
+        customizeButton(continueButton, startingSizes, buttonFont);
+        continueButton.addActionListener(event -> {
+            try {
+                List<SavedQuizSummary> saved = quizController.listSavedQuizzes();
+
+                if (saved.isEmpty()) {
+                    JOptionPane.showMessageDialog(
+                            frame,
+                            "No saved quizzes. Use Save & Exit during a quiz."
+                    );
+                    return;
+                }
+
+                SavedQuizSummary selected =
+                        (SavedQuizSummary) JOptionPane.showInputDialog(
+                                frame,
+                                "Choose a quiz to continue:",
+                                "Saved quizzes",
+                                JOptionPane.QUESTION_MESSAGE,
+                                null,
+                                saved.toArray(),
+                                saved.get(0)
+                        );
+
+                if (selected != null) {
+                    quizController.resumeQuiz(selected.id());
+                    openQuizView();
+                }
+            } catch (RuntimeException exception) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        exception.getMessage(),
+                        "Cannot resume quiz",
+                        JOptionPane.ERROR_MESSAGE
+                );
             }
         });
 
@@ -134,6 +192,7 @@ public class HomeView {
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
         homePanel.add(statsButton);
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
+        homePanel.add(continueButton);
 
         frame.add(homePanel);
 
