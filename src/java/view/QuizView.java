@@ -101,9 +101,11 @@ public final class QuizView {
     private final QuizController controller;
     private JFrame frame;
     private boolean hasOpenedQuiz;
+    private UnfinishedQuizView unfinishedQuizView;
 
     public QuizView(QuizController controller, QuizViewModel viewModel) {
         this.controller = Objects.requireNonNull(controller);
+        this.unfinishedQuizView = new UnfinishedQuizView();
         SwingUtilities.invokeLater(() -> {
             frame = new JFrame("Home page");
             frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
@@ -118,6 +120,12 @@ public final class QuizView {
 
     private void render(QuizViewState state) {
         frame.getContentPane().removeAll();
+        if (state.submissionData() != null) {
+            if (state.submissionData().unansweredCount() != 0) {
+                unfinishedQuizView.updateLabel(state.submissionData().unansweredCount());
+                return;
+            }
+        }
         if (state.review() != null) {
             showReview(state.review());
         } else if (state.inQuiz()) {
@@ -130,6 +138,7 @@ public final class QuizView {
         if (state.message() != null) {
             System.out.println(state.message());
         }
+
     }
 
 

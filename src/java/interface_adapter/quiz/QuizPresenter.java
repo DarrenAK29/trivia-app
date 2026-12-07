@@ -5,6 +5,7 @@ import use_case.quiz.QuestionOutputData;
 import use_case.quiz.QuizOutputBoundary;
 import use_case.quiz.QuizOutputData;
 import use_case.quiz.ReviewQuestionOutputData;
+import view.UnfinishedQuizView;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -67,6 +68,7 @@ public final class QuizPresenter implements QuizOutputBoundary {
         }
 
         viewModel.setState(new QuizViewState(output.inQuiz(),
-                output.currentIndex(), questions, message, review));
+                output.currentIndex(), questions, message, review, output.submission()));
     }
+
 }
