@@ -245,7 +245,7 @@ classDiagram
 | `scores.txt` | One line per completed quiz: category, difficulty, score, total (tab-separated) | A quiz is submitted with all questions answered | The app starts (statistics include all earlier sessions) |
 | `quizsettings.txt` | The player's saved quiz settings | The player saves settings | The app starts, the settings screen opens, and a quiz starts |
 
-Both files are created in the working directory. `scores.txt` is listed in `.gitignore`.
+Both files are created in the working directory. `scores.txt` and `quizsettings.txt` are listed in `.gitignore`.
 
 ---
 
