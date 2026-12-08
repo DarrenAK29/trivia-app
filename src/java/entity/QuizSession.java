@@ -6,9 +6,9 @@ public class QuizSession {
     private Quiz quiz;
     private int curIndex;
     private int[] selectedChoices;
-    private int id;
+    private final String id;
 
-    public QuizSession(Quiz quiz, int[] selectedChoices, int curIndex, int id) {
+    public QuizSession(Quiz quiz, int[] selectedChoices, int curIndex, String id) {
         if (selectedChoices.length != quiz.getQuestionCount()) {
             throw new IllegalArgumentException(
                     "Answer count must match question count"
@@ -35,7 +35,19 @@ public class QuizSession {
         this.quiz = quiz;
         this.selectedChoices = selectedChoices.clone();
         this.curIndex = curIndex;
-        this.id = id;
+        this.id = java.util.Objects.requireNonNull(id, "id");
+    }
+
+    public QuizSession(Quiz quiz, int[] selectedChoices, int curIndex, int id) {
+        this(quiz, selectedChoices, curIndex, String.valueOf(id));
+    }
+
+    public QuizSession(Quiz quiz, String id) {
+        this(quiz, createEmptyChoices(quiz.getQuestionCount()), 0, id);
+    }
+
+    public String getId() {
+        return id;
     }
 
     public QuizSession(Quiz quiz, int id) { this(quiz, createEmptyChoices(quiz.getQuestionCount()), 0, id); }

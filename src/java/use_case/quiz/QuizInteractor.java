@@ -48,7 +48,11 @@ public final class QuizInteractor implements QuizInputBoundary {
                 type
         );
 
-        QuizSession session = new QuizSession(quiz, 0);
+        QuizSession session = new QuizSession(
+                quiz,
+                java.util.UUID.randomUUID().toString()
+        );
+
         sessionDataAccess.saveSession(session);
         startQuiz();
     }
@@ -58,6 +62,17 @@ public final class QuizInteractor implements QuizInputBoundary {
         present(sessionDataAccess.loadSession(), true, null, false);
     }
 
+    @Override
+    public List<SavedQuizSummary> listSavedQuizzes() {
+        return sessionDataAccess.listSavedSessions();
+    }
+
+    @Override
+    public void resumeQuiz(String id) {
+        QuizSession saved = sessionDataAccess.loadSavedSession(id);
+        sessionDataAccess.saveSession(saved);
+        startQuiz();
+    }
 
     @Override
     public void nextQuestion(QuizInputData input) {
@@ -105,6 +120,8 @@ public final class QuizInteractor implements QuizInputBoundary {
                     result.getCorrect(), result.getIncorrect(), reviewQuestions);
             scores.saveScore(new ScoreRecord(session.getQuiz().getCategory(),
                     session.getQuiz().getDifficultyLevel(), result.getScore(), result.getSize()));
+
+            sessionDataAccess.deleteSavedSession(session.getId());
         }
         present(session, true, submission, false);
     }
@@ -113,6 +130,7 @@ public final class QuizInteractor implements QuizInputBoundary {
     public void exitQuiz(QuizInputData input) {
         QuizSession session = saveAnswer(input);
         sessionDataAccess.saveSession(session);
+        sessionDataAccess.saveProgress(session);
         present(session, false, null, true);
     }
 

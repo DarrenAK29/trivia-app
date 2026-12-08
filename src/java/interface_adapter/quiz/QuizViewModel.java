@@ -17,6 +17,10 @@ public final class QuizViewModel {
         changes.addPropertyChangeListener("state", listener);
     }
 
+    public void removePropertyChangeListener(PropertyChangeListener listener) {
+        changes.removePropertyChangeListener("state", listener);
+    }
+
     public void setState(QuizViewState newState) {
         this.state = Objects.requireNonNull(newState);
         changes.firePropertyChange("state", null, newState);

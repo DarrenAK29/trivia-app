@@ -6,6 +6,9 @@ import entity.QuizConfiguration;
 import use_case.quiz.QuizInputBoundary;
 import use_case.quiz.QuizInputData;
 
+import java.util.List;
+import use_case.quiz.SavedQuizSummary;
+
 /** Adapts button actions into application requests. */
 public final class QuizController {
     private final QuizInputBoundary interactor;
@@ -17,6 +20,7 @@ public final class QuizController {
     public void newQuiz(QuizConfiguration quizConfiguration) {
         interactor.startNewQuiz(quizConfiguration);
     }
+
     public void startQuiz() {
         interactor.startQuiz();
     }
@@ -35,5 +39,13 @@ public final class QuizController {
 
     public void exitQuiz(int selectedChoice) {
         interactor.exitQuiz(new QuizInputData(selectedChoice));
+    }
+
+    public List<SavedQuizSummary> listSavedQuizzes() {
+        return interactor.listSavedQuizzes();
+    }
+
+    public void resumeQuiz(String id) {
+        interactor.resumeQuiz(id);
     }
 }

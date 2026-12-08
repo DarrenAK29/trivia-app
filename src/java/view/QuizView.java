@@ -100,38 +100,89 @@ class RoundedButton extends JButton {
 public final class QuizView {
     private final QuizController controller;
     private JFrame frame;
+    private ButtonGroup currentOptions;
+    private boolean reviewing;
     private boolean hasOpenedQuiz;
     private UnfinishedQuizView unfinishedQuizView;
 
     public QuizView(QuizController controller, QuizViewModel viewModel) {
+        this(controller, viewModel, () -> { });
+    }
+
+    public QuizView(
+            QuizController controller,
+            QuizViewModel viewModel,
+            Runnable onClosed) {
+
         this.controller = Objects.requireNonNull(controller);
         this.unfinishedQuizView = new UnfinishedQuizView();
         SwingUtilities.invokeLater(() -> {
             frame = new JFrame("Home page");
-            frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+            frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
             frame.setSize(1100, 500);
             frame.setResizable(false);
             frame.setLayout(new BoxLayout(frame.getContentPane(), BoxLayout.Y_AXIS));
-            viewModel.addPropertyChangeListener(event -> render((QuizViewState) event.getNewValue()));
+            java.beans.PropertyChangeListener listener =
+                    event -> render((QuizViewState) event.getNewValue());
+
+            viewModel.addPropertyChangeListener(listener);
+
+            frame.addWindowListener(new java.awt.event.WindowAdapter() {
+                @Override
+                public void windowClosing(java.awt.event.WindowEvent event) {
+                    if (reviewing) {
+                        frame.dispose();
+                        return;
+                    }
+
+                    int choice = JOptionPane.showConfirmDialog(
+                            frame,
+                            "Save this quiz and return home?",
+                            "Save & Exit",
+                            JOptionPane.OK_CANCEL_OPTION
+                    );
+
+                    if (choice == JOptionPane.OK_OPTION) {
+                        try {
+                            controller.exitQuiz(selectedIndex(currentOptions));
+                        } catch (RuntimeException exception) {
+                            JOptionPane.showMessageDialog(
+                                    frame,
+                                    exception.getMessage(),
+                                    "Cannot save quiz",
+                                    JOptionPane.ERROR_MESSAGE
+                            );
+                        }
+                    }
+                }
+
+                @Override
+                public void windowClosed(java.awt.event.WindowEvent event) {
+                    viewModel.removePropertyChangeListener(listener);
+                    onClosed.run();
+                }
+            });
             render(viewModel.getState());
             frame.setVisible(true);
         });
     }
 
     private void render(QuizViewState state) {
-        frame.getContentPane().removeAll();
         if (state.submissionData() != null) {
             if (state.submissionData().unansweredCount() != 0) {
                 unfinishedQuizView.updateLabel(state.submissionData().unansweredCount());
                 return;
             }
         }
+
+        frame.getContentPane().removeAll();
+
         if (state.review() != null) {
             showReview(state.review());
         } else if (state.inQuiz()) {
             showQuiz(state);
         } else {
-            frame.setVisible(false);
+            frame.dispose();
         }
         frame.revalidate();
         frame.repaint();
@@ -150,6 +201,7 @@ public final class QuizView {
 
 
     private void showQuiz(QuizViewState state) {
+        reviewing = false;
         hasOpenedQuiz = true;
         final int QUESTION_UPDOWN_MARGIN = 30;
         final int BUTTON_PANEL_SIDE_MARGIN = 100;
@@ -159,7 +211,7 @@ public final class QuizView {
         final int BUTTON_SPACING = 10;
 
         frame.setTitle("Quiz!");
-        frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        frame.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
         JPanel quizPanel = new JPanel();
 
         quizPanel.setLayout(new BoxLayout(quizPanel, BoxLayout.Y_AXIS));
@@ -187,6 +239,7 @@ public final class QuizView {
 
 
         ButtonGroup options = new ButtonGroup();
+        currentOptions = options;
         JPanel choiceButtonPanel = new JPanel();
         choiceButtonPanel.setLayout(
                 new BoxLayout(choiceButtonPanel, BoxLayout.Y_AXIS)
@@ -240,7 +293,7 @@ public final class QuizView {
         Dimension backSize = new Dimension(150, 38);
         Dimension forwardSize = new Dimension(80, 38);
         Dimension submitSize = new Dimension(114, 38);
-        Dimension exitSize = new Dimension(80, 38);
+        Dimension exitSize = new Dimension(180, 38);
         Color navColor = new Color(11, 120, 113);
         Color submitColor = new Color(45, 185, 100);
         Color exitColor = new Color(240, 100, 100);
@@ -254,7 +307,7 @@ public final class QuizView {
         RoundedButton submitButton = new RoundedButton("Submit", submitColor, 20);
         changeButtonSize(submitButton, submitSize);
 
-        RoundedButton exitButton = new RoundedButton("Exit", exitColor, 20);
+        RoundedButton exitButton = new RoundedButton("Save & Exit", exitColor, 20);
         changeButtonSize(exitButton, exitSize);
 
         Component navHorizontalSpacing = Box.createHorizontalStrut(8);
@@ -268,7 +321,18 @@ public final class QuizView {
         backButton.addActionListener(event -> controller.previousQuestion(selectedIndex(options)));
         forwardButton.addActionListener(event -> controller.nextQuestion(selectedIndex(options)));
         submitButton.addActionListener(event -> controller.submitQuiz(selectedIndex(options)));
-        exitButton.addActionListener(event -> controller.exitQuiz(selectedIndex(options)));
+        exitButton.addActionListener(event -> {
+            try {
+                controller.exitQuiz(selectedIndex(options));
+            } catch (RuntimeException exception) {
+                JOptionPane.showMessageDialog(
+                        frame,
+                        exception.getMessage(),
+                        "Cannot save quiz",
+                        JOptionPane.ERROR_MESSAGE
+                );
+            }
+        });
 
         JPanel lowerButtonPanel = new JPanel();
         lowerButtonPanel.setLayout(new BoxLayout(lowerButtonPanel, BoxLayout.Y_AXIS));
@@ -353,6 +417,7 @@ public final class QuizView {
         frame.setTitle("Quiz Results");
         frame.setSize(800, 600);
 
+        reviewing = true;
         JPanel panel = new JPanel();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS));
 
