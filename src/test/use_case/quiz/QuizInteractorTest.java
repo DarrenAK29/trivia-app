@@ -206,7 +206,19 @@ class QuizInteractorTest {
         assertEquals(3, submission.questionCount());
         assertEquals(List.of("1", "3"), submission.correctQuestionNumbers());
         assertEquals(List.of("2"), submission.incorrectQuestionNumbers());
-        assertEquals(List.of(new ScoreRecord("Any", "easy", 2, 3)), savedScores);
+        assertEquals(List.of(new ScoreRecord("Any Category", "Easy", 2, 3)), savedScores);
+    }
+
+    @Test
+    void scoresAreSavedWithTheTopicAndDifficultyNames() {
+        interactor.startNewQuiz(new QuizConfiguration(
+                3, 19, Difficulty.HARD, QuestionType.ANY, Encoding.DEFAULT));
+        interactor.nextQuestion(new QuizInputData(0));
+        interactor.nextQuestion(new QuizInputData(1));
+
+        interactor.submitQuiz(new QuizInputData(0));
+
+        assertEquals(List.of(new ScoreRecord("Mathematics", "Hard", 3, 3)), savedScores);
     }
 
     @Test

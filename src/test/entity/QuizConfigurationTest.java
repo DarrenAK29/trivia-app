@@ -1,6 +1,7 @@
 package entity;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -46,5 +47,19 @@ class QuizConfigurationTest {
     @Test
     void nullCategoryMeansAnyCategory() {
         assertNull(withCategory(null).categoryId());
+    }
+
+    @Test
+    void difficultiesHaveReadableNames() {
+        assertEquals("Any Difficulty", Difficulty.ANY.getDisplayName());
+        assertEquals("Hard", Difficulty.HARD.getDisplayName());
+    }
+
+    @Test
+    void olderStoredDifficultiesAreShownAsNames() {
+        assertEquals("Hard", Difficulty.displayNameOf("hard"));
+        assertEquals("Easy", Difficulty.displayNameOf("Easy"));
+        assertEquals("Any Difficulty", Difficulty.displayNameOf(""));
+        assertEquals("Any Difficulty", Difficulty.displayNameOf(null));
     }
 }

@@ -1,11 +1,14 @@
 package view;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import javax.swing.*;
 
 import entity.QuizConfiguration;
+import entity.TriviaCategory;
 import interface_adapter.quiz.ConfigureQuizController;
 import interface_adapter.quiz.ConfigureQuizViewModel;
 import interface_adapter.quiz.ConfigureQuizViewState;
@@ -87,7 +90,7 @@ public final class ConfigureQuizView {
     public void loadView() {
         this.quizConfiguration = quizConfigFileDataAccessInterface.loadConfig();
         questionCountSpinner.setValue(quizConfiguration.questionCount());
-        categoryBox.setSelectedIndex(quizConfiguration.categoryId() == null ? 0 : quizConfiguration.categoryId() - 8);
+        selectCategory(quizConfiguration.categoryId());
         encodingBox.setSelectedIndex(numAndEncoding.get(quizConfiguration.encoding().getApiValue()));
         difficultyBox.setSelectedIndex(numAndDifficulty.get(quizConfiguration.difficulty().getApiValue()));
         questionTypeBox.setSelectedIndex(numAndType.get(quizConfiguration.questionType().getApiValue()));
@@ -188,36 +191,14 @@ public final class ConfigureQuizView {
     }
 
     private JComboBox<CategoryOption> createCategoryBox() {
-        CategoryOption[] categories = {
-                new CategoryOption("Any Category", null),
-                new CategoryOption("General Knowledge", 9),
-                new CategoryOption("Books", 10),
-                new CategoryOption("Film", 11),
-                new CategoryOption("Music", 12),
-                new CategoryOption("Musicals & Theatres", 13),
-                new CategoryOption("Television", 14),
-                new CategoryOption("Video Games", 15),
-                new CategoryOption("Board Games", 16),
-                new CategoryOption("Science & Nature", 17),
-                new CategoryOption("Computers", 18),
-                new CategoryOption("Mathematics", 19),
-                new CategoryOption("Mythology", 20),
-                new CategoryOption("Sports", 21),
-                new CategoryOption("Geography", 22),
-                new CategoryOption("History", 23),
-                new CategoryOption("Politics", 24),
-                new CategoryOption("Art", 25),
-                new CategoryOption("Celebrities", 26),
-                new CategoryOption("Animals", 27),
-                new CategoryOption("Vehicles", 28),
-                new CategoryOption("Comics", 29),
-                new CategoryOption("Gadgets", 30),
-                new CategoryOption("Japanese Anime & Manga", 31),
-                new CategoryOption("Cartoon & Animations", 32)
-        };
+        List<CategoryOption> categories = new ArrayList<>();
+        categories.add(new CategoryOption(TriviaCategory.ANY, null));
+        for (Map.Entry<Integer, String> category : TriviaCategory.all().entrySet()) {
+            categories.add(new CategoryOption(category.getValue(), category.getKey()));
+        }
 
-        categoryBox = new JComboBox<>(categories);
-        categoryBox.setSelectedIndex(quizConfiguration.categoryId() == null ? 0 : quizConfiguration.categoryId() - 8);
+        categoryBox = new JComboBox<>(categories.toArray(new CategoryOption[0]));
+        selectCategory(quizConfiguration.categoryId());
         return categoryBox;
     }
 
@@ -336,6 +317,16 @@ public final class ConfigureQuizView {
                 errorLabel.setText(state.getError());
             }
         }
+    }
+
+    private void selectCategory(Integer categoryId) {
+        for (int i = 0; i < categoryBox.getItemCount(); i++) {
+            if (Objects.equals(categoryBox.getItemAt(i).getId(), categoryId)) {
+                categoryBox.setSelectedIndex(i);
+                return;
+            }
+        }
+        categoryBox.setSelectedIndex(0);
     }
 
     /**

@@ -1,6 +1,8 @@
 package use_case.stats;
 
+import entity.QuizConfiguration;
 import entity.ScoreRecord;
+import entity.TriviaCategory;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -20,7 +22,9 @@ public final class StatsInteractor implements StatsInputBoundary {
 
     @Override
     public void viewStats() {
-        List<ScoreRecord> records = scores.getAllScores();
+        List<ScoreRecord> records = scores.getAllScores().stream()
+                .map(StatsInteractor::withReadableNames)
+                .collect(Collectors.toList());
         if (records.isEmpty()) {
             presenter.presentNoStats("No quizzes played yet.");
             return;
@@ -43,5 +47,14 @@ public final class StatsInteractor implements StatsInputBoundary {
                         Collectors.averagingDouble(ScoreRecord::getPercent)));
 
         presenter.presentStats(new StatsOutputData(topScores, records.size(), average, byCategory));
+    }
+
+    /** Older scores stored the category number and API difficulty; show names instead. */
+    private static ScoreRecord withReadableNames(ScoreRecord record) {
+        return new ScoreRecord(
+                TriviaCategory.displayName(record.category()),
+                QuizConfiguration.Difficulty.displayNameOf(record.difficulty()),
+                record.score(),
+                record.total());
     }
 }

@@ -37,8 +37,8 @@ public final class QuizInteractor implements QuizInputBoundary {
             );
         }
 
-        String difficulty = quizConfiguration.difficulty().getApiValue();
-        String category = quizConfiguration.categoryId() != null ? String.valueOf(quizConfiguration.categoryId()) : "Any";
+        String difficulty = quizConfiguration.difficulty().getDisplayName();
+        String category = TriviaCategory.nameOf(quizConfiguration.categoryId());
         String type = typeApiToActual.get(quizConfiguration.questionType().getApiValue());
 
         Quiz quiz = new Quiz(
