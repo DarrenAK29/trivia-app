@@ -193,6 +193,8 @@ public class HomeView {
         homePanel.add(statsButton);
         homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
         homePanel.add(continueButton);
+        homePanel.add(Box.createVerticalStrut(BUTTON_SPACING));
+
 
         frame.add(homePanel);
 
