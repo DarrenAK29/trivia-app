@@ -186,9 +186,6 @@ public final class QuizView {
         }
         frame.revalidate();
         frame.repaint();
-        if (state.message() != null) {
-            System.out.println(state.message());
-        }
 
     }
 
